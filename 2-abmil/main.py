@@ -44,7 +44,7 @@ def train_abmil(
     train_features,
     val_features,
     internal_test_features,
-    external_test_features,
+    # external_test_features,
     output_artifact_name='2-abmil-conch-v15-results',
     feature_subdir='20x_512px_0px_overlap/features_conch_v15',
     num_patches=2000,
@@ -86,8 +86,12 @@ def train_abmil(
     base = Path('local_data').resolve()
     base.mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='abmil-', dir=base))
-    inputs = dict(train=train_features, val=val_features,
-                  internal_test=internal_test_features, external_test=external_test_features)
+    inputs = dict(
+        train=train_features,
+        val=val_features,
+        internal_test=internal_test_features,
+        # external_test=external_test_features,
+    )
     roots = {}
     class_ids = set()
     for split, artifact in inputs.items():
@@ -127,7 +131,10 @@ def train_abmil(
     subprocess.run(command, check=True)
 
     expected = ['best_model.pt', 'config.json', 'history.json', 'metrics.json',
-                'summary.csv', 'preds_val.csv', 'preds_internal_test.csv', 'preds_external_test.csv']
+                'summary.csv', 'preds_val.csv',
+                'preds_internal_test.csv',
+                # 'preds_external_test.csv',
+                ]
     missing = [name for name in expected if not (run_dir / name).is_file()]
     if missing:
         raise RuntimeError(f'Training finished without expected outputs: {missing}')

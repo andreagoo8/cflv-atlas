@@ -131,7 +131,7 @@ def main() -> None:
         train_root=args.train_root,
         val_root=args.val_root,
         internal_test_root=args.internal_test_root,
-        external_test_root=args.external_test_root,
+        # external_test_root=args.external_test_root,
         feature_subdir=feature_subdir,
         mode=args.mode,
         tile_pooling=args.tile_pooling,
@@ -177,14 +177,14 @@ def main() -> None:
         pin_memory=pin_memory,
         worker_init_fn=seed_worker,
     )
-    external_loader = DataLoader(
-        bundle.external_test,
-        batch_size=args.eval_batch_size,
-        shuffle=False,
-        num_workers=args.num_workers,
-        pin_memory=pin_memory,
-        worker_init_fn=seed_worker,
-    )
+    # external_loader = DataLoader(
+    #     bundle.external_test,
+    #     batch_size=args.eval_batch_size,
+    #     shuffle=False,
+    #     num_workers=args.num_workers,
+    #     pin_memory=pin_memory,
+    #     worker_init_fn=seed_worker,
+    # )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = build_model(args, bundle.input_dim, bundle.num_classes).to(device)
@@ -217,18 +217,18 @@ def main() -> None:
     internal_metrics, internal_preds = evaluate(
         model, internal_loader, device, criterion, num_classes=bundle.num_classes
     )
-    external_metrics, external_preds = evaluate(
-        model, external_loader, device, criterion, num_classes=bundle.num_classes
-    )
+    # external_metrics, external_preds = evaluate(
+    #     model, external_loader, device, criterion, num_classes=bundle.num_classes
+    # )
 
     val_preds.to_csv(run_dir / "preds_val.csv", index=False)
     internal_preds.to_csv(run_dir / "preds_internal_test.csv", index=False)
-    external_preds.to_csv(run_dir / "preds_external_test.csv", index=False)
+    # external_preds.to_csv(run_dir / "preds_external_test.csv", index=False)
 
     all_metrics = {
         "val": val_metrics,
         "internal_test": internal_metrics,
-        "external_test": external_metrics,
+        # "external_test": external_metrics,
         "best_val_macro_f1": float(ckpt["best_val_macro_f1"]),
         "feature_subdir": feature_subdir,
         "mode": args.mode,
@@ -236,7 +236,7 @@ def main() -> None:
         "train_root": args.train_root,
         "val_root": args.val_root,
         "internal_test_root": args.internal_test_root,
-        "external_test_root": args.external_test_root,
+        # "external_test_root": args.external_test_root,
     }
     save_metrics(all_metrics, run_dir / "metrics.json")
 
@@ -244,7 +244,7 @@ def main() -> None:
         [
             {"split": "val", **{k: v for k, v in val_metrics.items() if k != "confusion_matrix"}},
             {"split": "internal_test", **{k: v for k, v in internal_metrics.items() if k != "confusion_matrix"}},
-            {"split": "external_test", **{k: v for k, v in external_metrics.items() if k != "confusion_matrix"}},
+            # {"split": "external_test", **{k: v for k, v in external_metrics.items() if k != "confusion_matrix"}},
         ]
     )
     summary_df.to_csv(run_dir / "summary.csv", index=False)

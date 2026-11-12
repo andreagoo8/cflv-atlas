@@ -17,7 +17,7 @@ class DatasetBundle:
     train: "H5FeatureDataset"
     val: "H5FeatureDataset"
     internal_test: "H5FeatureDataset"
-    external_test: "H5FeatureDataset"
+    # external_test: "H5FeatureDataset"
     input_dim: int
     num_classes: int
     stats: Dict[str, Dict[int, int]]
@@ -154,7 +154,7 @@ def build_datasets(
     train_root: str,
     val_root: str,
     internal_test_root: str,
-    external_test_root: str,
+    # external_test_root: str,
     feature_subdir: str,
     mode: str,
     tile_pooling: str,
@@ -164,22 +164,22 @@ def build_datasets(
     train_root_p = Path(train_root)
     val_root_p = Path(val_root)
     internal_test_root_p = Path(internal_test_root)
-    external_test_root_p = Path(external_test_root)
+    # external_test_root_p = Path(external_test_root)
 
     train_feats = train_root_p / feature_subdir
     val_feats = val_root_p / feature_subdir
     internal_test_feats = internal_test_root_p / feature_subdir
-    external_test_feats = external_test_root_p / feature_subdir
+    # external_test_feats = external_test_root_p / feature_subdir
 
     train_df = _read_labels_csv(train_root_p)
     val_df = _read_labels_csv(val_root_p)
     internal_test_df = _read_labels_csv(internal_test_root_p)
-    external_test_df = _read_labels_csv(external_test_root_p)
+    # external_test_df = _read_labels_csv(external_test_root_p)
 
     train_df, train_missing = _filter_to_available_features(train_df, train_feats)
     val_df, val_missing = _filter_to_available_features(val_df, val_feats)
     internal_test_df, internal_test_missing = _filter_to_available_features(internal_test_df, internal_test_feats)
-    external_test_df, external_test_missing = _filter_to_available_features(external_test_df, external_test_feats)
+    # external_test_df, external_test_missing = _filter_to_available_features(external_test_df, external_test_feats)
 
     empty_splits = []
     if len(train_df) == 0:
@@ -188,8 +188,8 @@ def build_datasets(
         empty_splits.append("val")
     if len(internal_test_df) == 0:
         empty_splits.append("internal_test")
-    if len(external_test_df) == 0:
-        empty_splits.append("external_test")
+    # if len(external_test_df) == 0:
+    #     empty_splits.append("external_test")
     if empty_splits:
         raise ValueError(
             f"These splits have zero samples after matching labels with .h5 features: {', '.join(empty_splits)}."
@@ -200,7 +200,7 @@ def build_datasets(
         set(train_df["slide_label"])
         | set(val_df["slide_label"])
         | set(internal_test_df["slide_label"])
-        | set(external_test_df["slide_label"])
+        # | set(external_test_df["slide_label"])
     )
     num_classes = len(all_labels)
 
@@ -232,27 +232,27 @@ def build_datasets(
             seed=seed,
             num_patches=num_patches,
         ),
-        external_test=H5FeatureDataset(
-            external_test_df,
-            external_test_feats,
-            mode=mode,
-            tile_pooling=tile_pooling,
-            is_train=False,
-            seed=seed,
-            num_patches=num_patches,
-        ),
+        # external_test=H5FeatureDataset(
+        #     external_test_df,
+        #     external_test_feats,
+        #     mode=mode,
+        #     tile_pooling=tile_pooling,
+        #     is_train=False,
+        #     seed=seed,
+        #     num_patches=num_patches,
+        # ),
         input_dim=input_dim,
         num_classes=num_classes,
         stats={
             "train": _label_counts(train_df),
             "val": _label_counts(val_df),
             "internal_test": _label_counts(internal_test_df),
-            "external_test": _label_counts(external_test_df),
+            # "external_test": _label_counts(external_test_df),
             "missing_feature_files": {
                 "train": len(train_missing),
                 "val": len(val_missing),
                 "internal_test": len(internal_test_missing),
-                "external_test": len(external_test_missing),
+                # "external_test": len(external_test_missing),
             },
         },
     )
