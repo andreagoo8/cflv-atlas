@@ -96,6 +96,9 @@ def trident_feature_extraction(
     patch_size: int = 512,
     gpus: Iterable[int] | int | str | None = None,
     slide_encoder: str | None = None,
+    batch_size: int = 64,
+    seg_batch_size: int | None = None,
+    feat_batch_size: int | None = None,
 ):
     """Run TRIDENT on a slides artifact and log the generated cohort directory.
 
@@ -153,6 +156,14 @@ def trident_feature_extraction(
     ]
     if slide_encoder is not None:
         command.extend(["--slide_encoder", slide_encoder])
+
+    command.extend(["--batch_size", str(batch_size)])
+
+    if seg_batch_size is not None:
+        command.extend(["--seg_batch_size", str(seg_batch_size)])
+
+    if feat_batch_size is not None:
+        command.extend(["--feat_batch_size", str(feat_batch_size)])
 
     print(f"Running: {shlex.join(command)}")
     subprocess.run(command, check=True, env=environment)
